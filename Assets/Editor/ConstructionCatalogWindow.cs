@@ -145,7 +145,12 @@ public sealed class ConstructionCatalogWindow : EditorWindow
             return;
         }
 
-        var copy = Instantiate(template.gameObject, content, false);
+        var prefabSource = PrefabUtility.GetCorrespondingObjectFromSource(template.gameObject) as GameObject;
+        var copy = prefabSource != null
+            ? (GameObject)PrefabUtility.InstantiatePrefab(prefabSource, content)
+            : Instantiate(template.gameObject, content, false);
+        if (copy == null)
+            throw new InvalidOperationException("Impossibile istanziare la scheda ricetta.");
         Undo.RegisterCreatedObjectUndo(copy, "Add piece catalog card");
         copy.name = "Scheda - " + recipe.displayName;
         copy.SetActive(true);

@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // One-time authoring tool. It never runs automatically or in a build, and never
-// regenerates an existing UI: all subsequent visual edits belong to the scene.
+// regenerates an existing UI; recipe-card visuals are shared through their prefab.
 public static class ConstructionUIEditorSetup
 {
     private static readonly Color Ink = new Color(.065f, .085f, .09f);
@@ -399,6 +399,23 @@ public static class ConstructionUIEditorSetup
 
     public static void RecipeRow(Transform parent, CraftingRecipe recipe)
     {
+        var sharedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/ConstructionRecipeCard.prefab");
+        if (sharedPrefab != null)
+        {
+            var instance = PrefabUtility.InstantiatePrefab(sharedPrefab, parent) as GameObject;
+            if (instance == null) throw new InvalidOperationException("Impossibile istanziare il prefab condiviso delle schede ricetta.");
+            Undo.RegisterCreatedObjectUndo(instance, "Create recipe card instance");
+            instance.name = "Scheda - " + recipe.displayName;
+            var prefabRow = instance.GetComponent<ConstructionRecipeRow>();
+            prefabRow.recipe = recipe;
+            prefabRow.category = ConstructionPieceCategories.ForPhase(recipe.buildPhase);
+            if (prefabRow.silhouette != null) prefabRow.silhouette.sprite = null;
+            if (prefabRow.nameText != null) prefabRow.nameText.text = recipe.displayName;
+            if (prefabRow.actionText != null) prefabRow.actionText.text = "CREA  " + recipe.minimumHits + "/" + recipe.noteCount;
+            EditorUtility.SetDirty(prefabRow);
+            return;
+        }
+
         if (font == null) font = TMP_Settings.defaultFontAsset;
         var card = Box(recipe.displayName, parent, new Color(.12f, .16f, .17f)).rectTransform;
         Place(card, 0, 0, 1032, 134);

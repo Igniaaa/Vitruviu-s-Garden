@@ -87,7 +87,7 @@ Questa procedura configura contenuti usando il sistema esistente.
 7. Se usi un nuovo materiale, crealo da **Create > Vitruvio Garden > Construction > Material**, assegna prezzo positivo e aggiungilo anche a `Materials` del sistema.
 8. Salva prefab, asset e scena; prova dall'inizio.
 
-Prepara anche le righe del Canvas: duplica una riga in `Screens > Ricette` e assegnale la nuova ricetta nel componente `ConstructionRecipeRow`. Per un nuovo materiale duplica una riga di `Screens > Acquisto` e assegnagli il relativo asset. Gli elenchi del sistema non generano più automaticamente gli elementi grafici.
+Prepara anche le righe del Canvas: aggiungi un'istanza di `Assets/Prefabs/UI/ConstructionRecipeCard.prefab` in `Screens > Ricette` e assegnale la nuova ricetta nel componente `ConstructionRecipeRow`. Le schede condividono l'aspetto del prefab. Per un nuovo materiale duplica una riga di `Screens > Acquisto` e assegnagli il relativo asset. Gli elenchi del sistema non generano più automaticamente gli elementi grafici.
 
 **Controllo:** la ricetta deve risultare bloccata finché la fase precedente non è completa; poi deve attivarsi. Il pezzo deve agganciarsi soltanto agli slot con lo stesso ID. Il completamento finale deve attendere anche i nuovi slot.
 

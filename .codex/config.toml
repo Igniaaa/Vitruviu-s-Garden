@@ -3,7 +3,7 @@ approval_mode = "approve"
 
 [mcp_servers.ai-game-developer]
 enabled = true
-http_headers = { "Authorization" = "Bearer agd_pk_yCEuEq1ryVm5sLg2hEvYeFYAboLI2bvzwTSlkafg428" }
+http_headers = { "Authorization" = "Bearer agd_pk_SoOB5ppK8g7-UCSd0FYgiU1pGC_DXx6wuUwkViNcwt0" }
 startup_timeout_sec = 30
 tool_timeout_sec = 300
-url = "https://ai-game.dev/mcp/p/e366e920"
+url = "https://ai-game.dev/mcp/p/ea11969b"

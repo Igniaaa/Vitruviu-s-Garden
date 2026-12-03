@@ -106,12 +106,12 @@ La griglia dispone la nuova scheda e l'area scorrevole si adatta alle righe aggi
 
 Il banco mostra sette categorie: **Fondamenta, Pavimenti, Colonne, Muri, Supporti tetti, Tetti e Scale**. Le dieci ricette sono distribuite in queste categorie; Pavimenti comprende anche il piano superiore, Colonne comprende i capitelli e Tetti comprende entrambe le coperture. La categoria della fase corrente si apre alla prima visita e quando la fase cambia. Una scelta manuale resta selezionata tornando al banco; cambiare categoria riporta la griglia all'inizio. I pezzi futuri sono consultabili e conservano i normali vincoli sul pulsante CREA.
 
-Ogni scheda presenta una **silhouette nera di una mesh rappresentativa della ricetta**, con margini trasparenti su un riquadro chiaro. Gli sprite sono in `Assets/UI/Construction/Silhouettes`; derivano dai placeholder della basilica, compresi scala e orientamento. Il comando **Tools > Vitruvio > Prepare construction categories and silhouettes** genera gli sprite e prepara i controlli salvati nel Canvas. Ripetere il comando riutilizza gli oggetti esistenti. Il runtime filtra le schede e aggiorna dati e selezione senza ricostruirle.
+Ogni scheda presenta una **silhouette nera di una mesh rappresentativa della ricetta**, con margini trasparenti su un riquadro chiaro. Gli sprite sono in `Assets/UI/Construction/Silhouettes`; derivano dai placeholder della basilica, compresi scala e orientamento. Il comando **Tools > Vitruvio > Prepare construction categories and silhouettes** genera gli sprite e prepara le schede modello salvate nel Canvas. Le schede del Canvas sono istanze del prefab condiviso `Assets/Prefabs/UI/ConstructionRecipeCard.prefab`: modifica il prefab per aggiornare l'aspetto di tutte. All'avvio il runtime istanzia una scheda per ogni ricetta usando il relativo modello, poi filtra le schede per categoria.
 
 1. Crea/configura l'asset `CraftingRecipe` e aggiungilo a `ConstructionSystem > Recipes`.
-2. In `Ricette > Panel > Viewport > Content`, duplica una riga esistente.
-3. Assegna il nuovo asset al campo **Recipe** del componente `ConstructionRecipeRow`.
-4. Modifica l'aspetto della riga e controlla i suoi riferimenti.
+2. Aggiungi la scheda dal catalogo oppure crea un'istanza di `ConstructionRecipeCard.prefab` in `Ricette > Panel > Viewport > Content`.
+3. Assegna il nuovo asset al campo **Recipe** del componente `ConstructionRecipeRow` e imposta categoria e silhouette.
+4. La scheda viene istanziata all'avvio; modifica `ConstructionRecipeCard.prefab` per regolarne l'aspetto su tutte le ricette.
 
 Assegna anche **Category** e **Silhouette**, oppure richiama lo strumento del catalogo dopo aver predisposto il placeholder della nuova fase.
 

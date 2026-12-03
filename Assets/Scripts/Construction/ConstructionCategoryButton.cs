@@ -9,10 +9,16 @@ public sealed class ConstructionCategoryButton : MonoBehaviour
     public Button button;
     public Image background;
     public TMP_Text label;
-    public Color selectedBackground = new Color(.91f, .68f, .32f);
-    public Color idleBackground = new Color(.12f, .16f, .17f);
-    public Color selectedText = new Color(.065f, .085f, .09f);
-    public Color idleText = new Color(.94f, .91f, .82f);
+
+    [Header("Aspetto modificabile nell'Inspector")]
+    [Tooltip("Colore di sfondo quando questa categoria è selezionata.")]
+    [SerializeField] private Color selectedBackground = new Color(.91f, .68f, .32f);
+    [Tooltip("Colore di sfondo quando questa categoria non è selezionata.")]
+    [SerializeField] private Color idleBackground = new Color(.12f, .16f, .17f);
+    [Tooltip("Colore del testo quando questa categoria è selezionata.")]
+    [SerializeField] private Color selectedText = new Color(.065f, .085f, .09f);
+    [Tooltip("Colore del testo quando questa categoria non è selezionata.")]
+    [SerializeField] private Color idleText = new Color(.94f, .91f, .82f);
     private ConstructionUI owner;
 
     public void Bind(ConstructionUI ui)

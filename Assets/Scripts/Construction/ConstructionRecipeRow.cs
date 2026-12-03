@@ -17,8 +17,13 @@ public sealed class ConstructionRecipeRow : MonoBehaviour, IPointerEnterHandler,
     public Color craftedSilhouetteColor = new Color(.36f, .81f, .64f);
     private ConstructionSystem system;
     private ConstructionUI owner;
+    private bool runtimeInstance;
     private string availabilityText;
     private Color availabilityColor;
+
+    public bool IsRuntimeInstance => runtimeInstance;
+
+    public void MarkRuntimeInstance() => runtimeInstance = true;
 
     public void Bind(ConstructionSystem owner, ConstructionUI ui)
     {

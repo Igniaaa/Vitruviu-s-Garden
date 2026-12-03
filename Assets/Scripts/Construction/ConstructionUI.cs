@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Basilica.Crafting;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Static graphics are authored under Canvas/Construction UI; this controller binds
-// them and creates the transient recipe tooltip while the pointer is over a recipe.
+// Static graphics and recipe-card templates are authored under Canvas/Construction UI.
+// The controller instantiates one runtime card for each recipe and creates the tooltip.
 public sealed class ConstructionUI : MonoBehaviour
 {
     [Header("Schermate salvate nel Canvas")]
@@ -107,7 +109,7 @@ public sealed class ConstructionUI : MonoBehaviour
         EnsureRecipeTooltip();
         materialRows = shopScreen.GetComponentsInChildren<ConstructionMaterialRow>(true);
         backpackUpgradeRows = shopScreen.GetComponentsInChildren<ConstructionBackpackUpgradeRow>(true);
-        recipeRows = workbenchScreen.GetComponentsInChildren<ConstructionRecipeRow>(true);
+        recipeRows = CreateRecipeRows(owner);
         foreach (var row in materialRows) row.Bind(owner);
         foreach (var row in backpackUpgradeRows) row.Bind(owner);
         foreach (var row in recipeRows) row.Bind(owner, this);
@@ -143,6 +145,51 @@ public sealed class ConstructionUI : MonoBehaviour
         storageButton.onClick.RemoveListener(Store);
         storageButton.onClick.AddListener(Store);
         Hide();
+    }
+
+    private ConstructionRecipeRow[] CreateRecipeRows(ConstructionSystem owner)
+    {
+        var existingRows = workbenchScreen.GetComponentsInChildren<ConstructionRecipeRow>(true);
+        foreach (var runtimeRow in existingRows.Where(row => row.IsRuntimeInstance))
+        {
+            runtimeRow.gameObject.SetActive(false);
+            if (Application.isPlaying) Destroy(runtimeRow.gameObject);
+            else DestroyImmediate(runtimeRow.gameObject);
+        }
+
+        var templates = existingRows.Where(row => !row.IsRuntimeInstance).ToArray();
+        if (owner.Recipes.Count > 0 && templates.Length == 0)
+            throw new InvalidOperationException("Aggiungi una scheda modello ConstructionRecipeRow alla schermata Ricette.");
+
+        var content = recipeScroll != null && recipeScroll.content != null
+            ? recipeScroll.content
+            : templates.Length > 0 ? templates[0].transform.parent as RectTransform : null;
+        var instances = new List<ConstructionRecipeRow>(owner.Recipes.Count);
+
+        foreach (var recipe in owner.Recipes)
+        {
+            if (recipe == null) continue;
+
+            ConstructionRecipeRow template = templates.FirstOrDefault(row => row.recipe == recipe);
+            bool hasRecipeTemplate = template != null;
+            if (template == null) template = templates[0];
+
+            var instance = Instantiate(template.gameObject, content != null ? content : template.transform.parent, false);
+            instance.name = "Scheda - " + recipe.displayName;
+            var row = instance.GetComponent<ConstructionRecipeRow>();
+            row.MarkRuntimeInstance();
+            row.recipe = recipe;
+            if (!hasRecipeTemplate)
+            {
+                row.category = ConstructionPieceCategories.ForPhase(recipe.buildPhase);
+                if (row.silhouette != null) row.silhouette.sprite = null;
+            }
+            instance.SetActive(true);
+            instances.Add(row);
+        }
+
+        foreach (var template in templates) template.gameObject.SetActive(false);
+        return instances.ToArray();
     }
 
     public void ShowShop()

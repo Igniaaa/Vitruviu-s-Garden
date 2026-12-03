@@ -167,8 +167,10 @@ namespace Basilica.Crafting.Tests
         [Test]
         public void SwitchingRuntimeScreensReusesAuthoredObjects()
         {
-            int count = ObjectCount();
+            int authoredCount = ObjectCount();
             Initialize();
+            int count = ObjectCount();
+            Assert.That(count, Is.GreaterThan(authoredCount), "Recipe cards must be instantiated from the authored templates.");
             Call("ShowShop");
             Call("ShowWorkbench");
             var recipe = AssetDatabase.LoadAssetAtPath<CraftingRecipe>("Assets/Data/Construction/Fondamenta.asset");

@@ -123,7 +123,7 @@ I quattro script Core usano il namespace **`Basilica.Crafting`** e l'assembly [B
 
 Per la spiegazione passo per passo di come viene creata, dove trovarla nella Hierarchy e come modificarla, vedi [origine delle UI di crafting e acquisto](interfacce-crafting-acquisto.md).
 
-`Initialize()` collega dati e azioni ai componenti esistenti. `ShowShop()`, `ShowWorkbench()`, `ShowRhythm()` e `ShowResult()` selezionano una delle cinque schermate salvate; `UpdateRhythm()` muove il pool di note già presente; `SetSuspended()` nasconde temporaneamente il contenuto; `Hide()` lo chiude. Questi metodi non creano o distruggono elementi UI.
+`Initialize()` collega dati e azioni ai componenti esistenti e istanzia una scheda ricetta per ogni asset in `ConstructionSystem.Recipes`, usando le schede salvate nel Canvas come modelli. Le schede modello vengono nascoste durante il gioco. `ShowShop()`, `ShowWorkbench()`, `ShowRhythm()` e `ShowResult()` selezionano una delle cinque schermate salvate; `UpdateRhythm()` muove il pool di note già presente; `SetSuspended()` nasconde temporaneamente il contenuto; `Hide()` lo chiude.
 
 I pulsanti chiamano il sistema; le regole economiche sono in `MaterialInventory`, i giudizi in `RhythmSequence`. Colori, font, disposizione e testi statici si modificano nei GameObject dell'Editor. La UI usa la scala del Canvas principale, riferimento `1920 × 1080`, con Canvas annidato di ordine `30`.
 
@@ -134,9 +134,9 @@ Il risultato riuscito usa la schermata salvata `Completato`, con pannello traspa
 | File | Compito |
 | --- | --- |
 | [ConstructionMaterialRow.cs](../Assets/Scripts/Construction/ConstructionMaterialRow.cs) | Componente su ogni riga di Acquisto; asset `material`, testi e voci `purchases` con quantità/pulsante/etichetta. `Bind()` collega un solo callback per opzione; `Refresh()` aggiorna scorte, prezzi e disponibilità. |
-| [ConstructionRecipeRow.cs](../Assets/Scripts/Construction/ConstructionRecipeRow.cs) | Componente su ogni riga di Ricette; asset `recipe`, testi, pulsante CREA e colori di disponibilità modificabili nell'Inspector. `Bind()` collega l'azione; `Refresh()` aggiorna i dati. |
+| [ConstructionRecipeRow.cs](../Assets/Scripts/Construction/ConstructionRecipeRow.cs) | Componente sulle istanze di `Assets/Prefabs/UI/ConstructionRecipeCard.prefab`; asset `recipe`, testi, pulsante CREA e colori di disponibilità. Modifica il prefab per aggiornare l'aspetto condiviso. `Bind()` collega l'azione; `Refresh()` aggiorna i dati. |
 
-Le righe si duplicano nell'Editor e si assegnano ai relativi asset. Il controller le trova nella schermata all'inizializzazione; aggiungere un asset al sistema non crea automaticamente una riga grafica.
+Le righe modello si duplicano nell'Editor e si assegnano ai relativi asset. All'avvio il controller ne istanzia una per ogni ricetta del sistema. Una ricetta senza modello usa la prima riga disponibile, con silhouette vuota e categoria ricavata dalla fase.
 
 ### [CraftingResultView.cs](../Assets/Scripts/Construction/CraftingResultView.cs)
 
