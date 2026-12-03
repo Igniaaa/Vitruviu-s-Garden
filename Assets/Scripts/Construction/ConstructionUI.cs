@@ -19,7 +19,7 @@ public sealed class ConstructionUI : MonoBehaviour
     [SerializeField] private GameObject failedScreen;
 
     [Header("Testi dinamici")]
-    [SerializeField] private TMP_Text shopSummary, shopMessage;
+    [SerializeField] private TMP_Text shopMessage;
     [SerializeField] private TMP_Text workbenchSummary, workbenchMessage;
     [SerializeField] private TMP_Text coinCounter;
     [SerializeField] private TMP_Text rhythmSummary, rhythmMessage, score;
@@ -79,7 +79,7 @@ public sealed class ConstructionUI : MonoBehaviour
 
     public bool IsConfigured => screensRoot != null && shopScreen != null && workbenchScreen != null &&
         rhythmScreen != null && completedScreen != null && failedScreen != null &&
-        shopSummary != null && shopMessage != null && workbenchMessage != null &&
+        shopMessage != null && workbenchMessage != null &&
         rhythmSummary != null && rhythmMessage != null && score != null && completedTitle != null &&
         completedSummary != null && completedMessage != null && failedTitle != null && failedSummary != null &&
         failedMessage != null && coinCounter != null && hitLine != null && hitWindow != null && notes.Length >= 64 && tally.Length >= 64 &&
@@ -195,7 +195,6 @@ public sealed class ConstructionUI : MonoBehaviour
     public void ShowShop()
     {
         Show(shopScreen);
-        shopSummary.text = "Acquista risorse e potenzia qui lo zaino fino a 3 slot.";
         shopMessage.text = system.Message ?? "";
         foreach (var row in materialRows) row.Refresh();
         foreach (var row in backpackUpgradeRows) row.Refresh();
@@ -353,9 +352,25 @@ public sealed class ConstructionUI : MonoBehaviour
         EnsureRecipeTooltip();
 
         recipeTooltipText.text = recipe.description;
+        ResizeRecipeTooltip();
         recipeTooltip.gameObject.SetActive(true);
         recipeTooltip.SetAsLastSibling();
         PositionRecipeTooltip(screenPosition);
+    }
+
+    private void ResizeRecipeTooltip()
+    {
+        const float padding = 16f;
+        float maxWidth = Mathf.Max(padding * 2f + 1f, recipeTooltipSize.x);
+        float maxHeight = Mathf.Max(padding * 2f + 1f, recipeTooltipSize.y);
+
+        Vector2 unwrappedSize = recipeTooltipText.GetPreferredValues(recipeTooltipText.text);
+        float width = Mathf.Min(maxWidth, Mathf.Max(padding * 2f + 1f, unwrappedSize.x + padding * 2f));
+        float textWidth = Mathf.Max(1f, width - padding * 2f);
+        float height = Mathf.Min(maxHeight,
+            Mathf.Max(padding * 2f + 1f, recipeTooltipText.GetPreferredValues(recipeTooltipText.text, textWidth, Mathf.Infinity).y + padding * 2f));
+
+        recipeTooltip.sizeDelta = new Vector2(width, height);
     }
 
     public void HideRecipeTooltip()
@@ -444,7 +459,9 @@ public sealed class ConstructionUI : MonoBehaviour
             : null;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPosition, eventCamera, out var localPoint))
             return;
-        recipeTooltip.anchoredPosition = localPoint - new Vector2(canvasRect.rect.xMin, canvasRect.rect.yMax);
+        const float pointerClearance = 14f;
+        recipeTooltip.anchoredPosition = localPoint - new Vector2(canvasRect.rect.xMin, canvasRect.rect.yMax)
+            + new Vector2(pointerClearance, 0f);
     }
 
     private void Close() => system.Close();

@@ -230,7 +230,7 @@ public static class ConstructionUIEditorSetup
         Set(ui, "screensRoot", screens.gameObject);
         Set(ui, "shopScreen", shop.root); Set(ui, "workbenchScreen", bench.root);
         Set(ui, "rhythmScreen", rhythm.root); Set(ui, "completedScreen", complete.root); Set(ui, "failedScreen", failed.root);
-        Set(ui, "shopSummary", shop.summary); Set(ui, "shopMessage", shop.message);
+        Set(ui, "shopMessage", shop.message);
         Set(ui, "workbenchSummary", bench.summary); Set(ui, "workbenchMessage", bench.message);
         Set(ui, "rhythmSummary", rhythm.summary); Set(ui, "rhythmMessage", rhythm.message); Set(ui, "score", score);
         Set(ui, "completedTitle", complete.title); Set(ui, "completedSummary", complete.summary); Set(ui, "completedMessage", completeMessage);

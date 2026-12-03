@@ -2,10 +2,9 @@ using System.Linq;
 using Basilica.Crafting;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public sealed class ConstructionRecipeRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public sealed class ConstructionRecipeRow : MonoBehaviour
 {
     public CraftingRecipe recipe;
     public ConstructionPieceCategory category;
@@ -29,6 +28,13 @@ public sealed class ConstructionRecipeRow : MonoBehaviour, IPointerEnterHandler,
     {
         system = owner;
         this.owner = ui;
+        if (silhouette != null)
+        {
+            silhouette.raycastTarget = true;
+            var hover = silhouette.GetComponent<ConstructionRecipeSilhouetteHover>();
+            if (hover == null) hover = silhouette.gameObject.AddComponent<ConstructionRecipeSilhouetteHover>();
+            hover.Bind(this, ui);
+        }
         craftButton.onClick.RemoveListener(Craft);
         craftButton.onClick.AddListener(Craft);
     }
@@ -52,13 +58,6 @@ public sealed class ConstructionRecipeRow : MonoBehaviour, IPointerEnterHandler,
         craftButton.interactable = can;
         actionText.text = "CREA  " + recipe.minimumHits + "/" + recipe.noteCount;
     }
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (recipe != null) owner?.ShowRecipeTooltip(recipe, eventData.position);
-    }
-
-    public void OnPointerExit(PointerEventData eventData) => owner?.HideRecipeTooltip();
 
     private void OnDisable() => owner?.HideRecipeTooltip();
 

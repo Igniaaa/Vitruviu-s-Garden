@@ -15,9 +15,12 @@ public class MonumentProgressTracker : MonoBehaviour
 {
     [SerializeField] private ArchitectDialoguePanel dialoguePanel;
     [SerializeField] private MonumentMilestoneSet milestoneSet;
+    [Header("Ricompensa di fase")]
+    [SerializeField, Min(0)] private int coinsPerCompletedPhase = 25;
 
     private int filledCount;
     private int nextMilestoneIndex;
+    private bool phaseProgressInitialized;
 
     private readonly Dictionary<int, List<PlaceholderSlot>> slotsByPhase = new Dictionary<int, List<PlaceholderSlot>>();
     private int currentPhase;
@@ -25,6 +28,7 @@ public class MonumentProgressTracker : MonoBehaviour
 
     public bool IsReconstructionComplete { get; private set; }
     public int CurrentPhase => currentPhase;
+    public event Action<int> OnPhaseAdvanced;
     public event Action OnReconstructionCompleted;
 
     private void Start()
@@ -48,6 +52,7 @@ public class MonumentProgressTracker : MonoBehaviour
         }
 
         AdvancePhaseIfComplete();
+        phaseProgressInitialized = true;
     }
 
     private void HandleSlotFilled(PlaceholderSlot slot)
@@ -77,12 +82,24 @@ public class MonumentProgressTracker : MonoBehaviour
     // colpo solo eventuali fasi vuote invece di fermarsi lì.
     private void AdvancePhaseIfComplete()
     {
+        int previousPhase = currentPhase;
         while (currentPhase <= maxPhase && IsPhaseComplete(currentPhase))
         {
+            if (phaseProgressInitialized && slotsByPhase.TryGetValue(currentPhase, out List<PlaceholderSlot> completedSlots) &&
+                completedSlots.Count > 0 && coinsPerCompletedPhase > 0)
+            {
+                ConstructionSystem.Instance?.Inventory?.TryCredit(coinsPerCompletedPhase);
+            }
+
             currentPhase++;
         }
 
         UpdatePhaseLocks();
+
+        if (phaseProgressInitialized && currentPhase > previousPhase && currentPhase <= maxPhase)
+        {
+            OnPhaseAdvanced?.Invoke(currentPhase);
+        }
 
         if (!IsReconstructionComplete && slotsByPhase.Count > 0 && currentPhase > maxPhase)
         {

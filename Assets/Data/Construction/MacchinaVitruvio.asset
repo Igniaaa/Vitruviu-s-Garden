@@ -18,5 +18,4 @@ MonoBehaviour:
     quantity: 4
   - material: {fileID: 11400000, guid: 6f00d74eee632de4b8d14019ba102c69, type: 2}
     quantity: 2
-  coinsPerCycle: 5
-  cycleSeconds: 10
+  coinsPerPhase: 50
