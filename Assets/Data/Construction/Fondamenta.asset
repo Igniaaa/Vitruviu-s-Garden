@@ -18,8 +18,8 @@ MonoBehaviour:
   buildPhase: 0
   piecePrefab: {fileID: 4700495186851542700, guid: b548b69a5b787e94db8c5d4d12427975, type: 3}
   outputMaterial: {fileID: 0}
-  firstCraftVitruvioLine: 
-  firstCraftImperatoreLine: 
+  firstCraftVitruvioLine: "Mescolate calce e pietrisco con cura, poi stendete la fondazione fino al terreno sodo: una base compatta distribuirà il peso del monumento."
+  firstCraftImperatoreLine: "Se il basamento sarà saldo e ben posato, colonne e pavimento potranno levarsi senza cedimenti."
   costs:
   - material: {fileID: 11400000, guid: cc4a72499220ae2478642172d4a13b6a, type: 2}
     quantity: 4

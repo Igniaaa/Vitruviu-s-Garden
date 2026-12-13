@@ -16,6 +16,11 @@ public static class BasilicaArchitectureEditorSetup
     private const string Folder = "Assets/Data/Construction/Architecture";
     private static readonly string[] StageNames = { "Colonnati", "Capitelli", "Pareti", "Architravi", "PianoSuperiore", "TettiInferiori", "TettiSuperiori", "Scale" };
     private static readonly string[] Titles = { "Colonnati e colonne", "Capitelli", "Pareti e ingressi", "Architravi", "Piano superiore", "Tetti inferiori", "Tetti superiori", "Scale e gradini" };
+    // Pareti remains a physical construction phase, but it is intentionally not offered
+    // as a crafting recipe in the workbench.
+    private static readonly string[] RecipeNames = { "Colonnati", "Capitelli", "Architravi", "PianoSuperiore", "TettiInferiori", "TettiSuperiori", "Scale" };
+    private static readonly string[] RecipeTitles = { "Colonnati e colonne", "Capitelli", "Architravi", "Piano superiore", "Tetti inferiori", "Tetti superiori", "Scale e gradini" };
+    private static readonly int[] RecipePhases = { 2, 3, 5, 6, 7, 8, 9 };
 
     [MenuItem("Tools/Vitruvio/Prepare basilica architecture placeholders")]
     public static void FromMenu() => Debug.Log(Configure());
@@ -214,16 +219,17 @@ public static class BasilicaArchitectureEditorSetup
         var content = ui.transform.Find("Screens/Ricette/Panel/Viewport/Content");
         var data = new SerializedObject(system);
         var offered = data.FindProperty("recipes");
-        for (int i = 0; i < StageNames.Length; i++)
+        for (int i = 0; i < RecipeNames.Length; i++)
         {
-            string path = Folder + "/" + StageNames[i] + ".asset";
+            string path = Folder + "/" + RecipeNames[i] + ".asset";
             var recipe = AssetDatabase.LoadAssetAtPath<CraftingRecipe>(path);
             if (recipe == null)
             {
                 recipe = ScriptableObject.CreateInstance<CraftingRecipe>();
-                recipe.displayName = Titles[i]; recipe.buildPhase = i + 2; recipe.piecePrefab = piece;
-                recipe.costs = i == 5 || i == 6 ? new[] { new MaterialCost(wood, i == 5 ? 4 : 6), new MaterialCost(iron, 2) } :
-                    new[] { new MaterialCost(stone, i == 1 || i == 7 ? 2 : i == 2 ? 6 : 4), new MaterialCost(lime, 2) };
+                recipe.displayName = RecipeTitles[i]; recipe.buildPhase = RecipePhases[i]; recipe.piecePrefab = piece;
+                recipe.costs = RecipePhases[i] == 7 || RecipePhases[i] == 8
+                    ? new[] { new MaterialCost(wood, RecipePhases[i] == 7 ? 4 : 6), new MaterialCost(iron, 2) }
+                    : new[] { new MaterialCost(stone, RecipePhases[i] == 3 || RecipePhases[i] == 9 ? 2 : 4), new MaterialCost(lime, 2) };
                 AssetDatabase.CreateAsset(recipe, path);
             }
             if (!Enumerable.Range(0, offered.arraySize).Any(n => offered.GetArrayElementAtIndex(n).objectReferenceValue == recipe))

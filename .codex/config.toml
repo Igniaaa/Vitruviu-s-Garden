@@ -1,6 +1,9 @@
 [mcp_servers.ai-game-developer.tools.rql-mutate]
 approval_mode = "approve"
 
+[mcp_servers.ai-game-developer.tools.script-execute]
+approval_mode = "approve"
+
 [mcp_servers.ai-game-developer]
 enabled = true
 http_headers = { "Authorization" = "Bearer agd_pk_SoOB5ppK8g7-UCSd0FYgiU1pGC_DXx6wuUwkViNcwt0" }

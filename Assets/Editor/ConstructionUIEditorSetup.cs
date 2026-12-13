@@ -346,7 +346,7 @@ public static class ConstructionUIEditorSetup
         panel.Find("Istruzioni").GetComponent<TMP_Text>().text = "Scegli la quantità con − / + oppure scrivila.\nIl pulsante ACQUISTA mostra il costo totale in monete.";
     }
 
-    [MenuItem("Tools/Vitruvio/Upgrade shop quantity and grid")]
+    [MenuItem("Tools/Vitruvio/Upgrade legacy shop layout (one time)")]
     public static void UpgradeShop()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode first.");
@@ -355,6 +355,11 @@ public static class ConstructionUIEditorSetup
         var ui = UnityEngine.Object.FindFirstObjectByType<ConstructionUI>(FindObjectsInactive.Include);
         if (ui == null) throw new InvalidOperationException("Construction UI is missing.");
         var rows = ui.GetComponentsInChildren<ConstructionMaterialRow>(true);
+        // This is a one-time migration for the old fixed-quantity controls. Once
+        // migrated, leave the saved shop hierarchy and all hand-authored layout alone.
+        if (rows.Length == 0 || rows.All(row => row.quantityInput != null))
+            return;
+
         Undo.IncrementCurrentGroup();
         int group = Undo.GetCurrentGroup();
         Undo.SetCurrentGroupName("Upgrade shop quantity and grid");
