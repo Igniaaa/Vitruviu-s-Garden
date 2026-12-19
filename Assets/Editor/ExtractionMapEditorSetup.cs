@@ -48,7 +48,6 @@ public static class ExtractionMapEditorSetup
         Text("Titolo","LE MACCHINE DI VITRUVIO",screen.transform,80,-52,1450,65,42,Paper);
         Text("Sottotitolo","PUNTI DI ESTRAZIONE  /  Installa, produci, costruisci",screen.transform,84,-127,1420,42,23,Gold);
         map.closeButton=Button("Chiudi mappa","CHIUDI  [M]",screen.transform,1560,-66,280,60);
-        map.summary=Text("Risorse","Credito e materiali",screen.transform,84,-195,1750,55,27,Paper);
         var terrain=Box("Territorio",screen.transform,new Color(.13f,.23f,.21f),80,-280,1100,680);
         Text("Nome territorio","AGRO DI VITRUVIO",terrain.transform,32,-24,1000,45,28,Gold);
         // Editable flat map silhouette and road, built from ordinary UI images.

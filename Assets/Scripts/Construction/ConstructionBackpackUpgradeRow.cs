@@ -40,6 +40,14 @@ public sealed class ConstructionBackpackUpgradeRow : MonoBehaviour
             return;
         }
 
+        int requiredPhase = system.NextBackpackUpgradePhase;
+        if (system.CurrentPhase + 1 < requiredPhase)
+        {
+            purchaseLabel.text = "POTENZIA ZAINO  ·  DISPONIBILE DALLA FASE " + requiredPhase;
+            purchaseButton.interactable = false;
+            return;
+        }
+
         purchaseLabel.text = "POTENZIA ZAINO  ·  +1 SLOT  ·  " + system.NextBackpackUpgradePrice + " MONETE";
         purchaseButton.interactable = system.CanBuyBackpackUpgrade;
     }

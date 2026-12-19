@@ -17,8 +17,7 @@ MonoBehaviour:
   buildPhase: 8
   piecePrefab: {fileID: 4700495186851542700, guid: b548b69a5b787e94db8c5d4d12427975, type: 3}
   outputMaterial: {fileID: 2100000, guid: 361171c97ec355c4abc470a2b3776a22, type: 2}
-  firstCraftVitruvioLine: "Accostate le coperture al colmo senza lasciare fessure e mantenete identica l'inclinazione sui due spioventi."
-  firstCraftImperatoreLine: "Ora la sommità è protetta. Un colmo ben chiuso completa la copertura e tiene fuori le intemperie."
+  firstCraftVitruvioLine: "Chiudete con il colmo l'incontro dei due spioventi e mantenete la pendenza continua: l'acqua defluirà sui lati senza entrare dalla sommità."
   costs:
   - material: {fileID: 11400000, guid: e0ce5a7fec351514d85e9f3ebd28cf29, type: 2}
     quantity: 6

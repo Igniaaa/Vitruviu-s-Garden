@@ -150,6 +150,31 @@ public class PiecePhaseSpawner : MonoBehaviour
         Vector3 spawnPosition = GetRandomPointInSpawnCollider(entry.spawnPoint);
 
         GameObject instance = Instantiate(entry.piecePrefab, spawnPosition, entry.spawnPoint.rotation);
+        DraggableObject piece = instance.GetComponent<DraggableObject>();
+        if (piece != null && entry.buildPhase > 0)
+        {
+            PlaceholderSlot[] slots = FindObjectsByType<PlaceholderSlot>(FindObjectsSortMode.None);
+            PlaceholderSlot matchingSlot = null;
+            foreach (PlaceholderSlot slot in slots)
+            {
+                if (slot != null && !slot.IsFilled && slot.BuildPhase == entry.buildPhase &&
+                    slot.PieceId == piece.PieceId && slot.SlotMesh != null)
+                {
+                    matchingSlot = slot;
+                    break;
+                }
+            }
+
+            if (matchingSlot != null)
+            {
+                piece.SetCraftPreview(matchingSlot.SlotMesh, null);
+            }
+            else
+            {
+                Debug.LogWarning("PiecePhaseSpawner: nessuno slot libero con una mesh compatibile per la fase " +
+                                 entry.buildPhase + ". Il pezzo manterrà la mesh del prefab.", this);
+            }
+        }
 
         if (!string.IsNullOrEmpty(spawnSfxName) && AudioManager.Instance != null)
         {

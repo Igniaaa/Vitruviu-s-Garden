@@ -296,6 +296,21 @@ public static class ConstructionUIEditorSetup
 
     public static void MaterialRow(Transform parent, MaterialDefinition material)
     {
+        var sharedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/ConstructionMaterialCard.prefab");
+        if (sharedPrefab != null)
+        {
+            var instance = PrefabUtility.InstantiatePrefab(sharedPrefab, parent) as GameObject;
+            if (instance == null) throw new InvalidOperationException("Impossibile istanziare il prefab condiviso delle schede materiale.");
+            Undo.RegisterCreatedObjectUndo(instance, "Create material card instance");
+            instance.name = material.name;
+            var prefabRow = instance.GetComponent<ConstructionMaterialRow>();
+            if (prefabRow == null) throw new InvalidOperationException("Il prefab condiviso deve contenere ConstructionMaterialRow.");
+            prefabRow.material = material;
+            EditorUtility.SetDirty(prefabRow);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(prefabRow);
+            return;
+        }
+
         if(font == null) font = TMP_Settings.defaultFontAsset;
         var card = Box(material.displayName, parent, new Color(.12f, .16f, .17f)).rectTransform;
         Place(card, 0, 0, 508, 170);

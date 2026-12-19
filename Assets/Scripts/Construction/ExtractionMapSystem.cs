@@ -20,7 +20,7 @@ public sealed class ExtractionMapSystem : MonoBehaviour
     public static bool IsMapOpen => Instance != null && Instance.open;
     public GameObject screen;
     public Button openButton, closeButton, installButton;
-    public TMP_Text summary, details, message;
+    public TMP_Text details, message;
     public ExtractionMachineDefinition machine;
     public Point[] points = Array.Empty<Point>();
     private Point selected;
@@ -79,7 +79,6 @@ public sealed class ExtractionMapSystem : MonoBehaviour
             details.text="Configura una macchina valida nell'Inspector.";
             installButton.interactable=false; return;
         }
-        summary.text=string.Join("    ",machine.costs.Select(c=>c.material!=null?c.material.displayName+": "+Inventory.Count(c.material):"Materiale mancante"));
         foreach(var p in points) p.label.text=p.name+"\n"+(p.installed?"Macchina attiva":"Punto libero");
         if(selected==null) details.text="Scegli un punto sulla mappa.\n\nAcquista legno e ferro dal mercante dei materiali.";
         else details.text=selected.name+"\n"+machine.displayName+"\n\n"+(selected.installed?

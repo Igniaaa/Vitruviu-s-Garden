@@ -39,8 +39,11 @@ public sealed class ConstructionSystem : MonoBehaviour
     public int BackpackSlots { get; private set; } = 1;
     public int NextBackpackUpgradePrice => BackpackSlots == 1 ? secondBackpackSlotPrice :
         BackpackSlots == 2 ? thirdBackpackSlotPrice : 0;
+    // CurrentPhase è zero-based; l'interfaccia e il requisito sono espressi come fasi 1-based.
+    public int NextBackpackUpgradePhase => BackpackSlots == 1 ? 3 : BackpackSlots == 2 ? 5 : int.MaxValue;
     public bool CanBuyBackpackUpgrade => IsOpen && !IsCrafting && !Paused && station != null &&
         station.kind == ConstructionStationKind.Merchant && BackpackSlots < 3 &&
+        CurrentPhase + 1 >= NextBackpackUpgradePhase &&
         Inventory.Coins >= NextBackpackUpgradePrice;
     public Sprite GetBackpackIcon(DraggableObject piece) => view != null ? view.GetPieceIcon(piece) : null;
     public DraggableObject CreatedPiece { get; private set; }
@@ -63,6 +66,7 @@ public sealed class ConstructionSystem : MonoBehaviour
     private bool waitingForFirstCraftDialogue;
     private float rhythmFinishElapsed;
     private int rhythmFinishFrame;
+    private readonly HashSet<CraftingRecipe> firstCraftDialoguesPlayed = new HashSet<CraftingRecipe>();
     private bool Paused => focusPaused || PauseMenuController.Instance != null && PauseMenuController.Instance.IsPaused;
 
     private void Awake()
@@ -193,6 +197,13 @@ public sealed class ConstructionSystem : MonoBehaviour
             return false;
         }
 
+        if (CurrentPhase + 1 < NextBackpackUpgradePhase)
+        {
+            Message = "Questo potenziamento sarà disponibile dalla fase " + NextBackpackUpgradePhase + " di costruzione.";
+            ShowMenu();
+            return false;
+        }
+
         int price = NextBackpackUpgradePrice;
         if (!Inventory.TrySpendCoins(price))
         {
@@ -223,7 +234,6 @@ public sealed class ConstructionSystem : MonoBehaviour
     public bool HasCrafted(CraftingRecipe recipe) => recipe != null && PlayerPrefs.GetInt(CraftedRecipeKey(recipe), 0) != 0;
 
     private static string CraftedRecipeKey(CraftingRecipe recipe) => "Vitruvio.CraftedRecipe." + recipe.name;
-    private static string CraftedDialogueKey(CraftingRecipe recipe) => "Vitruvio.CraftedDialogue." + recipe.name;
 
     public bool CanCraft(CraftingRecipe recipe, out string reason)
     {
@@ -318,11 +328,16 @@ public sealed class ConstructionSystem : MonoBehaviour
                 instance = Instantiate(activeRecipe.piecePrefab, station.outputPoint.position, station.outputPoint.rotation);
                 var piece = instance.GetComponent<DraggableObject>();
                 if (piece == null) throw new InvalidOperationException("Il prefab non è trascinabile.");
-                Mesh previewMesh = FindCraftPreviewMesh(activeRecipe, piece.PieceId);
-                if (previewMesh != null) piece.SetCraftPreview(previewMesh, activeRecipe.outputMaterial);
+                // La fase zero produce il sacco di calce: conserva la mesh del prefab.
+                // Le fasi successive producono pezzi architettonici e usano la mesh dello slot.
+                if (activeRecipe.buildPhase > 0)
+                {
+                    Mesh previewMesh = FindCraftPreviewMesh(activeRecipe, piece.PieceId);
+                    if (previewMesh != null) piece.SetCraftPreview(previewMesh, activeRecipe.outputMaterial);
+                }
                 instance.AddComponent<CraftedPiece>().Initialize(activeRecipe, piece);
                 CreatedPiece = piece;
-                shouldPlayFirstCraftDialogue = PlayerPrefs.GetInt(CraftedDialogueKey(activeRecipe), 0) == 0;
+                shouldPlayFirstCraftDialogue = !firstCraftDialoguesPlayed.Contains(activeRecipe);
                 if (PlayerPrefs.GetInt(CraftedRecipeKey(activeRecipe), 0) == 0)
                 {
                     PlayerPrefs.SetInt(CraftedRecipeKey(activeRecipe), 1);
@@ -353,10 +368,7 @@ public sealed class ConstructionSystem : MonoBehaviour
         {
             resultView.Show(CreatedPiece, station.outputPoint);
             if (shouldPlayFirstCraftDialogue && PlayFirstCraftDialogue(activeRecipe))
-            {
-                PlayerPrefs.SetInt(CraftedDialogueKey(activeRecipe), 1);
-                PlayerPrefs.Save();
-            }
+                firstCraftDialoguesPlayed.Add(activeRecipe);
         }
         else resultView.Restore();
     }
@@ -377,13 +389,11 @@ public sealed class ConstructionSystem : MonoBehaviour
     {
         ArchitectDialoguePanel dialoguePanel = ArchitectDialoguePanel.Instance;
         if (recipe == null || dialoguePanel == null ||
-            string.IsNullOrWhiteSpace(recipe.firstCraftVitruvioLine) ||
-            string.IsNullOrWhiteSpace(recipe.firstCraftImperatoreLine)) return false;
+            string.IsNullOrWhiteSpace(recipe.firstCraftVitruvioLine)) return false;
 
         dialoguePanel.PlayDialogue(new[]
         {
-            new DialogueLine { speaker = Speaker.Vitruvio, text = recipe.firstCraftVitruvioLine },
-            new DialogueLine { speaker = Speaker.Imperatore, text = recipe.firstCraftImperatoreLine }
+            new DialogueLine { speaker = Speaker.Vitruvio, text = recipe.firstCraftVitruvioLine }
         });
         waitingForFirstCraftDialogue = dialoguePanel.IsDialogueActive;
         return waitingForFirstCraftDialogue;

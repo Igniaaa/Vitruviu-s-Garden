@@ -17,8 +17,7 @@ MonoBehaviour:
   buildPhase: 7
   piecePrefab: {fileID: 4700495186851542700, guid: b548b69a5b787e94db8c5d4d12427975, type: 3}
   outputMaterial: {fileID: 2100000, guid: 361171c97ec355c4abc470a2b3776a22, type: 2}
-  firstCraftVitruvioLine: "Disponete le tegole dal bordo verso il colmo, sovrapponendole nel verso della pioggia perché l'acqua defluisca all'esterno."
-  firstCraftImperatoreLine: "Il primo spiovente proteggerà le sale; controllate che le file restino parallele."
+  firstCraftVitruvioLine: "Partite dalla gronda e salite verso il colmo, sovrapponendo ogni fila a quella sotto: la pioggia scorrerà senza infiltrarsi."
   costs:
   - material: {fileID: 11400000, guid: e0ce5a7fec351514d85e9f3ebd28cf29, type: 2}
     quantity: 4

@@ -273,7 +273,35 @@ public class PlayerPieceInteractor : MonoBehaviour
         Transform cameraTransform = playerCamera.transform;
         Vector3 spawnPosition = cameraTransform.position + cameraTransform.forward * debugSpawnDistance - cameraTransform.up * 0.25f;
         Quaternion spawnRotation = Quaternion.Euler(0f, cameraTransform.eulerAngles.y, 0f);
-        Instantiate(debugPiecePrefab, spawnPosition, spawnRotation);
+        GameObject instance = Instantiate(debugPiecePrefab, spawnPosition, spawnRotation);
+        DraggableObject piece = instance.GetComponent<DraggableObject>();
+        if (piece == null) return;
+
+        // Il prefab debug è il sacco generico (mesh Cube). Come il pezzo prodotto al banco,
+        // deve mostrare la mesh di uno slot libero prima che venga posato.
+        PlaceholderSlot fallback = null;
+        PlaceholderSlot[] slots = FindObjectsByType<PlaceholderSlot>(FindObjectsSortMode.None);
+        foreach (PlaceholderSlot slot in slots)
+        {
+            if (slot == null || slot.IsFilled || slot.PieceId != piece.PieceId || slot.SlotMesh == null)
+                continue;
+
+            if (fallback == null) fallback = slot;
+            if (!slot.IsUnlocked) continue;
+
+            // La fase zero è il sacco di calce: la mesh corretta è già nel prefab.
+            if (slot.BuildPhase > 0) piece.SetCraftPreview(slot.SlotMesh, null);
+            return;
+        }
+
+        if (fallback != null && fallback.BuildPhase > 0)
+        {
+            piece.SetCraftPreview(fallback.SlotMesh, null);
+        }
+        else if (fallback == null)
+        {
+            Debug.LogWarning("PlayerPieceInteractor: nessuno slot libero con una mesh compatibile; il pezzo debug manterrà la mesh del prefab.", this);
+        }
     }
 
     private void ReleaseSelectedPiece()
